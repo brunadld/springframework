@@ -15,61 +15,65 @@ public class RpsController {
     public String opt() {
         return "index";
     }
+
+    @GetMapping("/selection")
+    public String userName(@RequestParam String username, Model model) {
+        model.addAttribute("username", username.toUpperCase());
+        return "selection";
+    }
+    
     
     @GetMapping("/resposta")
-    public String select(@RequestParam String option, Model model) {
+    public String select(@RequestParam String option, @RequestParam String username, Model model) {
         String c = computerChoice();
 
         model.addAttribute("user", option);
         model.addAttribute("computer", c);
-        model.addAttribute("result", result(option, c));
+        model.addAttribute("result", result(option, c, username));
+        model.addAttribute("username", username);
         return "resultado";
     }
 
     public String computerChoice() {
         Random rand = new Random();
-        int x = rand.nextInt(1, 3);
+        int x = rand.nextInt(1, 4);
 
-        switch (x) {
-            case 1:
-                return "rock";
-            case 2:
-                return "paper";
-            case 3:
-                return "scissors";
-            default:
-                return "";
-        }
+        return switch (x) {
+            case 1 -> "rock";
+            case 2 -> "paper";
+            case 3 -> "scissors";
+            default -> "";
+        };
     }
     
-    public String result(String u, String c) {
+    public String result(String u, String c, String n) {
         if(c.equals(u)) {
             return "It's a TIE!";
         }
 
         switch(c) {
-            case "rock":
-                if(u == "scissors") {
+            case "rock" -> {
+                if(u.equals("scissors")) {
                     return "COMPUTER wins!";
                 }
-                break;
+            }
             
-            case "paper":
-                if(u == "rock") {
+            case "paper" -> {
+                if(u.equals("rock")) {
                     return "COMPUTER wins!";
                 }
-                break;
+            }
             
-            case "scissors":
-                if(u == "paper") {
+            case "scissors" -> {
+                if(u.equals("paper")) {
                     return "COMPUTER wins!";
                 }
-                break;
+            }
 
-            default:
-                break;
+            default -> {
+            }
         }
         
-        return "USER wins!";
+        return n + " wins!";
     }
 }
